@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Invoice Generator — Print or Save as PDF | Trio</title>
+<meta name="description" content="Create a professional invoice in under a minute: line items, tax and totals, then print or save as PDF. Free, no sign-up, everything stays in your browser.">
+<meta property="og:title" content="Free Invoice Generator — Trio">
+<meta property="og:description" content="Line items, tax, totals, print or save as PDF. Free invoice generator that never uploads your data.">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --bg:#f6f8fa; --card:#ffffff; --border:#d0d7de; --text:#1f2328; --muted:#656d76;
+    --accent:#2f81f7; --accent-dark:#1a60c8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;padding:24px 16px 64px}
+  .wrap{max-width:860px;margin:0 auto}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:12px;flex-wrap:wrap}
+  .top a{color:var(--muted);text-decoration:none;font-size:14px}
+  h1{font-size:26px}
+  .hint{color:var(--muted);font-size:13px;margin-bottom:16px}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.03em}
+  input,select{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;font-size:15px;font-family:inherit;background:#fff}
+  input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
+  table{width:100%;border-collapse:collapse;margin-top:8px}
+  th{font-size:12px;text-align:left;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;padding:6px 4px;border-bottom:1px solid var(--border)}
+  td{padding:6px 4px;vertical-align:middle}
+  td.desc input{width:100%}
+  td.num input{width:70px;text-align:right}
+  td.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  td.del{text-align:right;width:32px}
+  .rm{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;line-height:1}
+  .rm:hover{color:#cf222e}
+  button.primary{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:10px 18px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+  button.primary:hover{background:var(--accent-dark)}
+  button.ghost{background:none;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:9px 16px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+  button.ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .totals{margin-top:14px;margin-left:auto;max-width:280px;font-size:15px}
+  .totals div{display:flex;justify-content:space-between;padding:4px 0}
+  .totals .grand{border-top:2px solid var(--text);font-weight:700;font-size:18px;margin-top:4px;padding-top:8px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap}
+  #invoice{background:#fff;border:1px solid var(--border);border-radius:12px;padding:32px;margin-top:24px}
+  #invoice .head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+  #invoice .head h2{font-size:22px;color:var(--muted);font-weight:500}
+  #invoice .meta{text-align:right;font-size:14px;color:var(--muted)}
+  #invoice .meta strong{color:var(--text)}
+  #invView table{font-size:14px}
+  #invView th{border-bottom:2px solid var(--text);color:var(--text)}
+  #invView tfoot td{border-top:1px solid var(--border);padding:6px 4px}
+  #invView .grand td{font-weight:700;font-size:16px}
+  @media print{
+    body{background:#fff;padding:0}
+    .top,.hint,.panel,.actions,.ad-slot{display:none}
+    #invoice{border:none;padding:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Invoice Generator</h1>
+    <a href="index.html">← All tools</a>
+  </div>
+  <p class="hint">Autosaved in your browser. Use Print → “Save as PDF” for a PDF file.</p>
+
+  <div class="panel">
+    <div class="grid2">
+      <div><label>Your business name</label><input id="fromName" placeholder="Acme Design Co."></div>
+      <div><label>Client name</label><input id="toName" placeholder="Client Ltd."></div>
+      <div><label>Invoice #</label><input id="invNo" value="INV-001"></div>
+      <div><label>Date</label><input id="invDate" type="date"></div>
+      <div><label>Currency</label>
+        <select id="currency">
+          <option value="$">$ USD</option>
+          <option value="€">€ EUR</option>
+          <option value="£">£ GBP</option>
+          <option value="₹">₹ INR</option>
+          <option value="¥">¥ JPY</option>
+        </select>
+      </div>
+      <div><label>Tax %</label><input id="taxRate" type="number" min="0" step="0.1" value="0"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <label>Line items</label>
+    <table>
+      <thead><tr><th class="desc">Description</th><th style="text-align:right">Qty</th><th style="text-align:right">Rate</th><th style="text-align:right">Amount</th><th></th></tr></thead>
+      <tbody id="items"></tbody>
+    </table>
+    <div style="margin-top:12px"><button class="ghost" id="addItem">+ Add item</button></div>
+    <div class="totals">
+      <div><span>Subtotal</span><span id="subT" class="amt"></span></div>
+      <div><span>Tax</span><span id="taxT" class="amt"></span></div>
+      <div class="grand"><span>Total</span><span id="totT" class="amt"></span></div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="primary" id="printBtn">Print / Save as PDF</button>
+    <button class="ghost" id="resetBtn">Reset</button>
+  </div>
+
+  <div class="ad-slot" style="display:none;margin:24px 0;text-align:center"></div>
+
+  <div id="invoice">
+    <div class="head">
+      <div>
+        <h2>Invoice <span id="vNo"></span></h2>
+        <p style="font-size:14px;color:var(--muted);margin-top:6px">From: <strong id="vFrom"></strong></p>
+        <p style="font-size:14px;color:var(--muted)">To: <strong id="vTo"></strong></p>
+      </div>
+      <div class="meta">
+        <div>Date: <strong id="vDate"></strong></div>
+      </div>
+    </div>
+    <div id="invView"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var KEY='trio-invoice-v1';
+  var itemsBody=document.getElementById('items');
+  var state={from:'',to:'',no:'INV-001',date:today(),cur:'$',tax:0,items:[{d:'',q:1,r:0}]};
+
+  function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  function money(n){return state.cur+(Math.round(n*100)/100).toFixed(2);}
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+  function save(){
+    state.from=document.getElementById('fromName').value;
+    state.to=document.getElementById('toName').value;
+    state.no=document.getElementById('invNo').value;
+    state.date=document.getElementById('invDate').value;
+    state.cur=document.getElementById('currency').value;
+    state.tax=Math.min(Math.max(parseFloat(document.getElementById('taxRate').value)||0,0),99);
+    var rows=itemsBody.querySelectorAll('tr');
+    state.items=Array.prototype.map.call(rows,function(tr){
+      var g=tr.querySelectorAll('input');
+      return {d:g[0].value,q:Math.max(0,parseFloat(g[1].value)||0),r:Math.max(0,parseFloat(g[2].value)||0)};
+    });
+    try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+    render();
+  }
+
+  function render(){
+    document.getElementById('vNo').textContent=state.no||'—';
+    document.getElementById('vFrom').textContent=state.from||'—';
+    document.getElementById('vTo').textContent=state.to||'—';
+    document.getElementById('vDate').textContent=state.date||'—';
+
+    var sub=0;
+    state.items.forEach(function(it){sub+=it.q*it.r;});
+    var tax=sub*(state.tax/100), tot=sub+tax;
+    document.getElementById('subT').textContent=money(sub);
+    document.getElementById('taxT').textContent=money(tax);
+    document.getElementById('totT').textContent=money(tot);
+
+    var html='<table><thead><tr><th style="text-align:left">Description</th><th style="text-align:right">Qty</th><th style="text-align:right">Rate</th><th style="text-align:right">Amount</th></tr></thead><tbody>';
+    state.items.forEach(function(it){
+      var desc=it.d?esc(it.d):'<span style="color:#8b949e">(item)</span>';
+      html+='<tr><td>'+desc+'</td><td style="text-align:right">'+it.q+'</td><td style="text-align:right">'+money(it.r)+'</td><td style="text-align:right">'+money(it.q*it.r)+'</td></tr>';
+    });
+    html+='</tbody><tfoot>';
+    html+='<tr><td colspan="3" style="text-align:right">Subtotal</td><td style="text-align:right">'+money(sub)+'</td></tr>';
+    html+='<tr><td colspan="3" style="text-align:right">Tax ('+state.tax+'%)</td><td style="text-align:right">'+money(tax)+'</td></tr>';
+    html+='<tr class="grand"><td colspan="3" style="text-align:right">Total</td><td style="text-align:right">'+money(tot)+'</td></tr>';
+    html+='</tfoot></table>';
+    document.getElementById('invView').innerHTML=html;
+  }
+
+  function itemRow(it){
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td class="desc"><input placeholder="Description of work"></td>'+
+      '<td class="num"><input type="number" min="0" step="any" value="1"></td>'+
+      '<td class="num"><input type="number" min="0" step="any" value="0"></td>'+
+      '<td class="amt"></td><td class="del"><button class="rm" type="button" title="Remove">×</button></td>';
+    tr.querySelectorAll('input')[0].value=it.d||'';
+    tr.querySelectorAll('input')[1].value=it.q;
+    tr.querySelectorAll('input')[2].value=it.r;
+    tr.querySelector('.rm').addEventListener('click',function(){
+      var ins=tr.querySelectorAll('input');
+      if(itemsBody.children.length>1){tr.remove();}
+      else{ins[0].value='';ins[1].value=1;ins[2].value=0;}
+      save();
+    });
+    tr.addEventListener('input',save);
+    return tr;
+  }
+
+  function load(){
+    try{
+      var s=JSON.parse(localStorage.getItem(KEY));
+      if(s&&s.items&&s.items.length){state=s;}
+    }catch(e){}
+    document.getElementById('fromName').value=state.from||'';
+    document.getElementById('toName').value=state.to||'';
+    document.getElementById('invNo').value=state.no||'INV-001';
+    document.getElementById('invDate').value=state.date||today();
+    document.getElementById('currency').value=state.cur||'$';
+    document.getElementById('taxRate').value=state.tax||0;
+    itemsBody.innerHTML='';
+    state.items.forEach(function(it){itemsBody.appendChild(itemRow(it));});
+    render();
+  }
+
+  ['fromName','toName','invNo','invDate','currency','taxRate'].forEach(function(id){
+    document.getElementById(id).addEventListener('input',save);
+  });
+  document.getElementById('addItem').addEventListener('click',function(){
+    itemsBody.appendChild(itemRow({d:'',q:1,r:0}));
+    save();
+  });
+  document.getElementById('printBtn').addEventListener('click',function(){window.print();});
+  document.getElementById('resetBtn').addEventListener('click',function(){
+    if(confirm('Clear this invoice and start over?')){
+      try{localStorage.removeItem(KEY);}catch(e){}
+      state={from:'',to:'',no:'INV-001',date:today(),cur:'$',tax:0,items:[{d:'',q:1,r:0}]};
+      load();
+    }
+  });
+
+  load();
+})();
+</script>
+<script src="ads.js"></script>
+<footer style="margin-top:44px;color:#656d76;font-size:12px;text-align:center"><a style="color:inherit" href="privacy.html">Privacy Policy</a> · <a style="color:inherit" href="terms.html">Terms</a></footer>
+</body>
+</html>

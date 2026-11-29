@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://web-app-trio-i1d4.freemilk.app/sitemap.xml

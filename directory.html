@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Tools for Real Estate Agents — Directory | Trio</title>
+<meta name="description" content="A curated, searchable directory of AI tools for real estate agents: lead generation, marketing, transactions and productivity. Find the right tool in seconds.">
+<meta property="og:title" content="AI Tools for Real Estate Agents — Trio">
+<meta property="og:description" content="Hand-picked AI tools that save agents hours every week. Search and filter by category, free.">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --bg:#0d1117; --card:#161b22; --border:#2a313b; --text:#e6edf3;
+    --muted:#8b949e; --accent:#3fb950; --gold:#d29922;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;padding:24px 16px 64px}
+  .wrap{max-width:960px;margin:0 auto}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:12px;flex-wrap:wrap}
+  .top a{color:var(--muted);text-decoration:none;font-size:14px}
+  h1{font-size:clamp(22px,4vw,30px)}
+  .sub{color:var(--muted);margin-bottom:20px;font-size:15px}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  #q{flex:1;min-width:220px;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:15px;font-family:inherit}
+  #q:focus{outline:2px solid var(--accent);outline-offset:-1px}
+  .cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+  .cat{background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+  .cat.on{background:var(--accent);border-color:var(--accent);color:#04260f}
+  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;position:relative;display:flex;flex-direction:column}
+  .card.feat{border-color:var(--gold)}
+  .featTag{position:absolute;top:-10px;right:14px;background:var(--gold);color:#241a02;font-size:11px;font-weight:700;padding:2px 10px;border-radius:999px}
+  .card h3{font-size:17px;margin-bottom:4px}
+  .catline{font-size:12px;color:var(--accent);font-weight:600;margin-bottom:8px}
+  .card p{color:var(--muted);font-size:14px;flex:1;margin-bottom:12px}
+  .go{color:var(--accent);text-decoration:none;font-size:14px;font-weight:600}
+  .empty{color:var(--muted);text-align:center;padding:40px 0;grid-column:1/-1}
+  .sell{margin-top:36px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px}
+  .sell h2{font-size:20px;margin-bottom:6px}
+  .sell p{color:var(--muted);font-size:14px;margin-bottom:16px}
+  .tiers{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+  .tier{border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center}
+  .tier.best{border-color:var(--gold)}
+  .tier h4{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .tier .p{font-size:26px;font-weight:700;margin:6px 0}
+  .tier ul{list-style:none;font-size:13px;color:var(--muted);margin-bottom:14px}
+  .tier li{padding:2px 0}
+  .tier button{width:100%;background:var(--accent);color:#04260f;border:none;border-radius:8px;padding:9px 0;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+  .tier button:hover{filter:brightness(1.1)}
+  dialog{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:24px;max-width:420px;width:90%}
+  dialog::backdrop{background:rgba(0,0,0,.6)}
+  dialog h3{margin-bottom:4px}
+  dialog .muted{color:var(--muted);font-size:14px;margin-bottom:16px}
+  dialog input{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:15px;font-family:inherit;margin-bottom:10px}
+  dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
+  dialog button{border-radius:8px;padding:9px 16px;font-weight:600;font-size:14px;cursor:pointer;font-family:inherit;border:1px solid var(--border);background:none;color:var(--text)}
+  dialog button.primary{background:var(--accent);border-color:var(--accent);color:#04260f}
+  .ok{background:rgba(63,185,80,.12);border:1px solid var(--accent);color:var(--text);border-radius:8px;padding:10px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>AI Tools for Real Estate Agents</h1>
+    <a href="index.html">← All tools</a>
+  </div>
+  <p class="sub">Hand-picked AI tools that save agents hours every week. Search, filter, and go.</p>
+
+  <div class="bar"><input id="q" type="search" placeholder="Search tools, e.g. “listing photos” or “CRM”…"></div>
+  <div class="cats" id="cats"></div>
+  <div class="grid" id="grid"></div>
+
+  <div class="ad-slot" style="display:none;margin:24px 0;text-align:center"></div>
+
+  <div class="sell">
+    <h2>List your AI tool here</h2>
+    <p>Get in front of agents actively looking for tools like yours.</p>
+    <div class="tiers">
+      <div class="tier">
+        <h4>Starter</h4>
+        <div class="p">$19<span style="font-size:13px;color:var(--muted)">/mo</span></div>
+        <ul><li>Standard listing</li><li>One category</li><li>Basic analytics</li></ul>
+        <button data-plan="Starter">Get started</button>
+      </div>
+      <div class="tier best">
+        <h4>Featured</h4>
+        <div class="p">$49<span style="font-size:13px;color:var(--muted)">/mo</span></div>
+        <ul><li>Top of category</li><li>Featured badge</li><li>Clickable link</li><li>Weekly report</li></ul>
+        <button data-plan="Featured">Get started</button>
+      </div>
+      <div class="tier">
+        <h4>Pro</h4>
+        <div class="p">$99<span style="font-size:13px;color:var(--muted)">/mo</span></div>
+        <ul><li>Homepage spot</li><li>Newsletter mention</li><li>Detail page</li><li>Lead contact form</li></ul>
+        <button data-plan="Pro">Get started</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <h3 id="dlgTitle">List your tool</h3>
+  <p class="muted">Tell us where to send your listing details.</p>
+  <input id="fName" placeholder="Tool name">
+  <input id="fUrl" type="url" placeholder="https://yourtool.com">
+  <input id="fEmail" type="email" placeholder="you@company.com">
+  <div class="ok" id="dlgOk" hidden>Thanks! Your listing request is noted — we'll be in touch. (Connect a payment provider like Stripe to take the subscription payment.)</div>
+  <div class="row">
+    <button id="dlgCancel">Cancel</button>
+    <button class="primary" id="dlgSend">Request listing</button>
+  </div>
+</dialog>
+
+<script>
+(function(){
+  var TOOLS=[
+    {n:"Listify AI",c:"Marketing",d:"Writes listing descriptions, social posts and email campaigns from property facts in seconds.",u:"#",f:1},
+    {n:"HomeShot Studio",c:"Marketing",d:"AI photo enhancement and virtual staging — turns phone photos into magazine shots.",u:"#",f:1},
+    {n:"LeadPilot",c:"Lead Gen",d:"Scours public records to surface homeowners likely to sell, then drafts the first outreach.",u:"#",f:1},
+    {n:"ShowingSync",c:"Productivity",d:"Schedules showings, texts reminders and follows up with every visitor automatically.",u:"#",f:0},
+    {n:"OfferIQ",c:"Transaction",d:"Runs comps and market trend analysis so you can price and advise with confidence.",u:"#",f:0},
+    {n:"ContractReader",c:"Transaction",d:"Reviews purchase agreements, flags missing clauses and summarizes key dates.",u:"#",f:0},
+    {n:"AgentNotes",c:"Productivity",d:"Meeting transcription and client-memory: recalls every preference and promise per client.",u:"#",f:0},
+    {n:"FarmFinder",c:"Lead Gen",d:"Analyzes neighborhoods and suggests which farming areas to focus on this quarter.",u:"#",f:0},
+    {n:"SocialSold",c:"Marketing",d:"Auto-generates a month of localized Instagram and Reels content from your listings.",u:"#",f:0},
+    {n:"DocuClose",c:"Transaction",d:"Pre-fills state disclosure packets and tracks every signature to closing day.",u:"#",f:0},
+    {n:"ReferralRadar",c:"Lead Gen",d:"Scores your past clients for referral and review timing, and drafts the ask.",u:"#",f:0},
+    {n:"AgentMail",c:"Productivity",d:"Inbox AI that drafts replies, books appointments and files leads into your CRM.",u:"#",f:0}
+  ];
+  var CATS=["All","Lead Gen","Marketing","Transaction","Productivity"];
+  var curCat="All", qEl=document.getElementById('q');
+
+  var catsEl=document.getElementById('cats');
+  CATS.forEach(function(c){
+    var b=document.createElement('button');
+    b.className='cat'+(c==="All"?' on':'');
+    b.textContent=c;
+    b.addEventListener('click',function(){
+      curCat=c;
+      catsEl.querySelectorAll('.cat').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on');
+      draw();
+    });
+    catsEl.appendChild(b);
+  });
+
+  function draw(){
+    var q=qEl.value.trim().toLowerCase();
+    var list=TOOLS.filter(function(t){
+      var okCat=curCat==="All"||t.c===curCat;
+      var okQ=!q||t.n.toLowerCase().indexOf(q)>-1||t.d.toLowerCase().indexOf(q)>-1||t.c.toLowerCase().indexOf(q)>-1;
+      return okCat&&okQ;
+    });
+    list.sort(function(a,b){return (b.f?1:0)-(a.f?1:0);});
+    var grid=document.getElementById('grid');
+    grid.innerHTML='';
+    if(!list.length){grid.innerHTML='<div class="empty">No tools match that search.</div>';return;}
+    list.forEach(function(t){
+      var card=document.createElement('div');
+      card.className='card'+(t.f?' feat':'');
+      card.innerHTML=(t.f?'<span class="featTag">Featured</span>':'')+
+        '<h3>'+t.n+'</h3><div class="catline">'+t.c+'</div><p>'+t.d+'</p><a class="go" href="'+t.u+'">Visit tool →</a>';
+      grid.appendChild(card);
+    });
+  }
+
+  qEl.addEventListener('input',draw);
+
+  var dlg=document.getElementById('dlg'), ok=document.getElementById('dlgOk');
+  document.querySelectorAll('.tier button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.getElementById('dlgTitle').textContent=b.dataset.plan+' plan — list your tool';
+      ok.hidden=true;
+      dlg.showModal();
+    });
+  });
+  document.getElementById('dlgCancel').addEventListener('click',function(){dlg.close();});
+  document.getElementById('dlgSend').addEventListener('click',function(){
+    var n=document.getElementById('fName').value.trim();
+    if(!n){document.getElementById('fName').focus();return;}
+    ok.hidden=false;
+    document.getElementById('fName').value='';
+    document.getElementById('fUrl').value='';
+    document.getElementById('fEmail').value='';
+  });
+
+  draw();
+})();
+</script>
+<script src="ads.js"></script>
+<footer style="margin-top:44px;color:#8b949e;font-size:12px;text-align:center"><a style="color:inherit" href="privacy.html">Privacy Policy</a> · <a style="color:inherit" href="terms.html">Terms</a></footer>
+</body>
+</html>

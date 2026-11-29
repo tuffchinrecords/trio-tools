@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File Converter — Images ⇄ PDF, PDF ⇄ Text | Trio</title>
+<meta name="description" content="Convert images, PDFs and text right in your browser: images to PDF, PDF to PNG or text, PNG/JPG/WebP swaps. Free, private, nothing is ever uploaded.">
+<meta property="og:title" content="File Converter — Trio">
+<meta property="og:description" content="Free browser-based file conversion. Images ⇄ PDF, PDF ⇄ text, PNG ⇄ JPG ⇄ WebP — files never leave your device.">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --bg:#0d1117; --card:#161b22; --border:#2a313b; --text:#e6edf3;
+    --muted:#8b949e; --accent:#f78166;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;padding:24px 16px 64px}
+  .wrap{max-width:820px;margin:0 auto}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:12px;flex-wrap:wrap}
+  .top a{color:var(--muted);text-decoration:none;font-size:14px}
+  h1{font-size:clamp(22px,4vw,30px)}
+  .sub{color:var(--muted);margin-bottom:20px;font-size:15px}
+  .modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+  .mode{background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+  .mode.on{background:var(--accent);border-color:var(--accent);color:#2b0f06}
+  .dz{border:2px dashed var(--border);border-radius:14px;padding:36px 16px;text-align:center;color:var(--muted);cursor:pointer}
+  .dz:hover,.dz.drag{border-color:var(--accent);color:var(--text)}
+  .dz b{display:block;font-size:16px;color:var(--text);margin-bottom:4px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:13px}
+  .chip .x{cursor:pointer;color:var(--muted);background:none;border:none;font-size:14px;padding:0}
+  .chip .x:hover{color:#f85149}
+  .opts{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;align-items:center}
+  .opts label{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em;margin-right:6px}
+  select,input[type=range]{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:14px;font-family:inherit}
+  .quality{display:flex;align-items:center;gap:8px}
+  .quality .qv{font-size:13px;color:var(--text);min-width:34px}
+  button.cta{margin-top:18px;background:var(--accent);color:#2b0f06;border:none;border-radius:10px;padding:12px 22px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+  button.cta:disabled{opacity:.45;cursor:default}
+  #status{margin-top:14px;font-size:14px;color:var(--muted)}
+  #status.err{color:#f85149}
+  .results{list-style:none;margin-top:14px}
+  .results li{margin-bottom:8px}
+  .results a{color:var(--accent);font-weight:600;text-decoration:none;font-size:14px}
+  .privnote{margin-top:28px;font-size:13px;color:var(--muted);border:1px dashed var(--border);border-radius:10px;padding:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>File Converter</h1>
+    <a href="index.html">← All tools</a>
+  </div>
+  <p class="sub">Convert between common formats right in your browser — pick a direction, drop your files, download.</p>
+
+  <div class="modes" id="modes"></div>
+
+  <div class="dz" id="dz">
+    <b id="dzTitle">Drop files here</b>
+    <span id="dzHint">or tap to choose</span>
+  </div>
+  <input type="file" id="fileInput" multiple hidden>
+
+  <div class="chips" id="chips"></div>
+  <div class="opts" id="opts"></div>
+
+  <button class="cta" id="go" disabled>Convert</button>
+  <div id="status"></div>
+  <ul class="results" id="results"></ul>
+
+  <div class="privnote">🔒 100% local: your files are converted on your device and are never uploaded anywhere.</div>
+</div>
+
+<script>
+(function(){
+  var MODES=[
+    {id:'img2pdf', label:'Images → PDF',   accept:'image/png,image/jpeg,image/webp,image/heic,image/heif', ext:['png','jpg','jpeg','webp','heic','heif'], hint:'Combine PNG / JPG / WebP / HEIC images into one PDF', need:'jspdf', multi:true},
+    {id:'pdf2img', label:'PDF → PNG',      accept:'application/pdf', ext:['pdf'], hint:'Render every PDF page as a PNG image', need:'pdfjs', multi:false, opts:['scale']},
+    {id:'img2img', label:'Image → Image',  accept:'image/png,image/jpeg,image/webp,image/heic,image/heif', ext:['png','jpg','jpeg','webp','heic','heif'], hint:'Swap between PNG, JPG and WebP (HEIC photos welcome)', need:null, multi:true, opts:['format','quality']},
+    {id:'txt2pdf', label:'Text → PDF',     accept:'text/plain,.txt,.md,.markdown', ext:['txt','md','markdown'], hint:'Turn a .txt or .md file into a PDF', need:'jspdf', multi:false},
+    {id:'pdf2txt', label:'PDF → Text',     accept:'application/pdf', ext:['pdf'], hint:'Extract all text from a PDF into a .txt file', need:'pdfjs', multi:false}
+  ];
+  var cur=MODES[0], files=[];
+  var dz=document.getElementById('dz'), input=document.getElementById('fileInput'),
+      chipsEl=document.getElementById('chips'), optsEl=document.getElementById('opts'),
+      go=document.getElementById('go'), statusEl=document.getElementById('status'),
+      resultsEl=document.getElementById('results'), modesEl=document.getElementById('modes');
+
+  /* ---------- UI ---------- */
+  MODES.forEach(function(m){
+    var b=document.createElement('button');
+    b.className='mode'+(m.id===cur.id?' on':'');
+    b.textContent=m.label;
+    b.addEventListener('click',function(){setMode(m.id,true);});
+    modesEl.appendChild(b);
+  });
+
+  function setMode(id,user){
+    if(cur.id===id&&!user)return;
+    cur=MODES.filter(function(m){return m.id===id;})[0]||cur;
+    modesEl.querySelectorAll('.mode').forEach(function(b,i){b.classList.toggle('on',MODES[i].id===id);});
+    files=[]; render();
+  }
+
+  function render(){
+    document.getElementById('dzTitle').textContent=cur.label;
+    document.getElementById('dzHint').textContent=cur.hint;
+    input.accept=cur.accept;
+    chipsEl.innerHTML=files.map(function(f,i){
+      return '<span class="chip">'+esc(f.name)+' ('+Math.round(f.size/1024)+' KB)'+
+        '<button class="x" data-i="'+i+'" title="Remove">×</button></span>';
+    }).join('');
+    chipsEl.querySelectorAll('.x').forEach(function(x){
+      x.addEventListener('click',function(){files.splice(parseInt(x.dataset.i,10),1);render();});
+    });
+    optsEl.innerHTML='';
+    (cur.opts||[]).forEach(function(o){
+      if(o==='scale'){
+        var w=document.createElement('div');
+        w.innerHTML='<label>Resolution</label><select id="optScale"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option></select>';
+        optsEl.appendChild(w);
+      }
+      if(o==='format'){
+        var w=document.createElement('div');
+        w.innerHTML='<label>Convert to</label><select id="optFormat"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select>';
+        optsEl.appendChild(w);
+      }
+      if(o==='quality'){
+        var w=document.createElement('div');
+        w.className='quality';
+        w.innerHTML='<label>Quality</label><input type="range" id="optQual" min="30" max="100" step="5" value="90"><span class="qv" id="qv">90%</span>';
+        optsEl.appendChild(w);
+        w.querySelector('#optQual').addEventListener('input',function(){w.querySelector('#qv').textContent=this.value+'%';});
+      }
+    });
+    go.disabled=!files.length;
+  }
+
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+  /* ---------- File input ---------- */
+  function addFiles(list){
+    var accepted=[];
+    Array.prototype.slice.call(list).forEach(function(f){
+      var ext=(f.name.split('.').pop()||'').toLowerCase();
+      var ok=cur.ext.indexOf(ext)>-1||(f.type&&cur.accept.indexOf(f.type)>-1);
+      if(!ok){
+        var m=MODES.filter(function(m){return m.ext.indexOf(ext)>-1;})[0];
+        if(m){setMode(m.id,false);}
+        else{statusErr('“'+f.name+'” isn’t a supported format for this tool.');return;}
+      }
+      accepted.push(f);
+    });
+    if(accepted.length){
+      if(cur.multi){files=files.concat(accepted);}
+      else{files=[accepted[0]];} // single-file modes keep only one
+    }
+    render();
+  }
+  dz.addEventListener('click',function(){input.click();});
+  input.addEventListener('change',function(){addFiles(input.files);input.value='';});
+  dz.addEventListener('dragover',function(e){e.preventDefault();dz.classList.add('drag');});
+  dz.addEventListener('dragleave',function(){dz.classList.remove('drag');});
+  dz.addEventListener('drop',function(e){e.preventDefault();dz.classList.remove('drag');addFiles(e.dataTransfer.files);});
+
+  function statusMsg(t){statusEl.className='';statusEl.textContent=t;}
+  function statusErr(t){statusEl.className='err';statusEl.textContent=t;}
+
+  /* ---------- Libraries (loaded on demand) ---------- */
+  function loadScript(src){return new Promise(function(res,rej){
+    var s=document.createElement('script');s.src=src;
+    s.onload=res;s.onerror=function(){rej(new Error('Could not load '+src));};
+    document.head.appendChild(s);
+  });}
+  function ensureLib(need){
+    if(need==='jspdf'){
+      return window.jspdf?Promise.resolve():loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    }
+    if(need==='pdfjs'){
+      if(window.pdfjsLib)return Promise.resolve();
+      return loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js').then(function(){
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      });
+    }
+    return Promise.resolve();
+  }
+
+  /* ---------- Helpers ---------- */
+  function readAs(f,mode){return new Promise(function(res,rej){
+    var r=new FileReader();r.onload=function(){res(r.result);};r.onerror=function(){rej(new Error('Could not read '+f.name));};
+    if(mode==='text')r.readAsText(f);else r.readAsArrayBuffer(f);
+  });}
+  function loadImage(src){
+    // src is a File/Blob (preferred) or a URL string.
+    var url=typeof src==='string'?src:URL.createObjectURL(src);
+    return new Promise(function(res,rej){
+      var img=new Image();
+      var settled=false;
+      img.onload=function(){settled=true;res(img);};
+      img.onerror=function(){
+        // Second decode path: some formats (e.g. iPhone HEIC) decode via createImageBitmap.
+        if(!settled&&typeof createImageBitmap==='function'&&typeof src!=='string'){
+          createImageBitmap(src).then(function(bm){settled=true;res(bm);})
+            .catch(function(){rej(new Error('Could not decode this image — try exporting it as JPG or PNG'));});
+        }else{
+          rej(new Error('Could not decode this image — try exporting it as JPG or PNG'));
+        }
+      };
+      img.src=url;
+    });
+  }
+  function toCanvas(img,flatten){
+    var c=document.createElement('canvas');
+    c.width=img.naturalWidth||img.width;c.height=img.naturalHeight||img.height;
+    if(!c.width||!c.height){throw new Error('Image has no dimensions');}
+    var ctx=c.getContext('2d');
+    if(flatten){ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);}
+    ctx.drawImage(img,0,0,c.width,c.height);
+    return c;
+  }
+  function download(blob,name){
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');a.href=url;a.download=name;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},5000);
+  }
+  function addResult(name,blob){
+    var url=URL.createObjectURL(blob);
+    var li=document.createElement('li');
+    var a=document.createElement('a');a.href=url;a.download=name;a.textContent='⬇ Download '+name;
+    li.appendChild(a);resultsEl.appendChild(li);
+  }
+  function baseName(name){var p=name.lastIndexOf('.');return p>0?name.slice(0,p):name;}
+
+  /* ---------- Conversions ---------- */
+  function img2pdf(){
+    return ensureLib('jspdf').then(function(){
+      var jsPDF=window.jspdf.jsPDF;
+      var pdf=null;
+      var chain=Promise.resolve();
+      files.forEach(function(f){
+        chain=chain.then(function(){
+          return loadImage(f).then(function(img){
+            var c=toCanvas(img,true); // PDF pages are opaque, so flatten transparency
+            var landscape=c.width>c.height;
+            if(!pdf){
+              pdf=new jsPDF({unit:'pt',format:'a4',orientation:landscape?'landscape':'portrait'});
+            }else{
+              pdf.addPage('a4',landscape?'landscape':'portrait');
+            }
+            var pw=pdf.internal.pageSize.getWidth(), ph=pdf.internal.pageSize.getHeight();
+            var s=Math.min(pw/c.width,ph/c.height);
+            pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',(pw-c.width*s)/2,(ph-c.height*s)/2,c.width*s,c.height*s);
+          });
+        });
+      });
+      return chain.then(function(){
+        if(pdf)addResult('converted.pdf',pdf.output('blob'));
+      });
+    });
+  }
+
+  function pdf2img(){
+    return ensureLib('pdfjs').then(function(){
+      return readAs(files[0],'data');
+    }).then(function(buf){
+      return window.pdfjsLib.getDocument({data:buf}).promise;
+    }).then(function(doc){
+      var scale=parseFloat((document.getElementById('optScale')||{}).value||'2');
+      var chain=Promise.resolve();
+      for(var p=1;p<=doc.numPages;p++){
+        (function(p){
+          chain=chain.then(function(){
+            return doc.getPage(p).then(function(page){
+              var vp=page.getViewport({scale:scale});
+              var c=document.createElement('canvas');
+              c.width=vp.width;c.height=vp.height;
+              var ctx=c.getContext('2d');
+              return page.render({canvasContext:ctx,viewport:vp}).promise.then(function(){
+                return new Promise(function(res){
+                  c.toBlob(function(b){
+                    if(b)addResult(baseName(files[0].name)+'-page-'+p+'.png',b);
+                    res();
+                  },'image/png');
+                });
+              });
+            });
+          });
+        })(p);
+      }
+      return chain;
+    });
+  }
+
+  function img2img(){
+    var fmt=(document.getElementById('optFormat')||{}).value||'image/jpeg';
+    var q=parseInt((document.getElementById('optQual')||{}).value||'90',10)/100;
+    var extMap={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
+    var chain=Promise.resolve();
+    files.forEach(function(f){
+      chain=chain.then(function(){
+        return loadImage(f).then(function(img){
+          var c=toCanvas(img,fmt==='image/jpeg'); // keep alpha for PNG/WebP targets
+          return new Promise(function(res){
+            c.toBlob(function(b){
+              if(b){
+                var ext=extMap[b.type]||extMap[fmt]; // trust what the browser actually encoded
+                addResult(baseName(f.name)+'.'+ext,b);
+              }
+              res();
+            },fmt,q);
+          });
+        });
+      });
+    });
+    return chain;
+  }
+
+  function txt2pdf(){
+    return ensureLib('jspdf').then(function(){
+      return readAs(files[0],'text');
+    }).then(function(txt){
+      var jsPDF=window.jspdf.jsPDF;
+      var pdf=new jsPDF({unit:'pt',format:'a4'});
+      var pw=pdf.internal.pageSize.getWidth(), ph=pdf.internal.pageSize.getHeight();
+      var margin=44, lineH=15;
+      var lines=pdf.splitTextToSize(txt.replace(/\r\n/g,'\n'),pw-margin*2);
+      var y=margin+10;
+      lines.forEach(function(l){
+        if(y>ph-margin){pdf.addPage();y=margin+10;}
+        pdf.text(l,margin,y);y+=lineH;
+      });
+      addResult(baseName(files[0].name)+'.pdf',pdf.output('blob'));
+    });
+  }
+
+  function pdf2txt(){
+    return ensureLib('pdfjs').then(function(){
+      return readAs(files[0],'data');
+    }).then(function(buf){
+      return window.pdfjsLib.getDocument({data:buf}).promise;
+    }).then(function(doc){
+      var chain=Promise.resolve(), text='';
+      for(var p=1;p<=doc.numPages;p++){
+        (function(p){
+          chain=chain.then(function(){
+            return doc.getPage(p).then(function(page){
+              return page.getTextContent();
+            }).then(function(tc){
+              text+=tc.items.map(function(it){return it.str;}).join(' ')+'\n\n';
+            });
+          });
+        })(p);
+      }
+      return chain.then(function(){
+        addResult(baseName(files[0].name)+'.txt',new Blob([text],{type:'text/plain'}));
+      });
+    });
+  }
+
+  var RUNNERS={img2pdf:img2pdf,pdf2img:pdf2img,img2img:img2img,txt2pdf:txt2pdf,pdf2txt:pdf2txt};
+
+  /* ---------- Run ---------- */
+  go.addEventListener('click',function(){
+    if(!files.length)return;
+    resultsEl.innerHTML='';
+    go.disabled=true;statusMsg('Converting…');statusEl.className='';
+    Promise.resolve().then(function(){return RUNNERS[cur.id]();})
+      .then(function(){
+        statusMsg(files.length>1&&resultsEl.children.length>1
+          ?'Done — '+resultsEl.children.length+' files ready below.'
+          :'Done — your file is ready below.');
+        go.disabled=false;
+      })
+      .catch(function(err){
+        statusErr('Conversion failed: '+(err&&err.message?err.message:'unknown error')+'. Check the file and try again.');
+        go.disabled=false;
+      });
+  });
+
+  render();
+})();
+</script>
+<script src="ads.js"></script>
+<footer style="margin-top:44px;color:#8b949e;font-size:12px;text-align:center"><a style="color:inherit" href="privacy.html">Privacy Policy</a> · <a style="color:inherit" href="terms.html">Terms</a></footer>
+</body>
+</html>

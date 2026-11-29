@@ -1,0 +1,6 @@
+# ads.txt — required by Google AdSense before ads can serve.
+# Once your site is approved and you have your publisher ID,
+# replace the two placeholder lines below with this real record
+# (using your own pub- number):
+#
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
