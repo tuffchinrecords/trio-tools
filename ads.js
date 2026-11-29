@@ -10,7 +10,7 @@
  * Until ADSENSE_PUB_ID is set, nothing loads from Google, no consent
  * banner appears, and the slots stay hidden.
  */
-var ADSENSE_PUB_ID = '';   // e.g. 'ca-pub-1234567890123456'
+var ADSENSE_PUB_ID = 'ca-pub-4854876269185064';
 var ADSENSE_AD_UNIT = '';  // optional, e.g. '1234567890'
 
 (function () {
