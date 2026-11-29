@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://tuffchinrecords.github.io/trio-tools/sitemap.xml
+Sitemap: https://trio-tools.pages.dev/sitemap.xml
