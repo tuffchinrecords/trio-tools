@@ -1,0 +1,9 @@
+# Netlify config: publish the site as-is, no build step needed.
+[build]
+  publish = "."
+
+# Long-cache immutable assets, fresh-fetch the pages.
+[[headers]]
+  for = "/*.png"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
