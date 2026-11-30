@@ -133,6 +133,11 @@
     <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif,image/heic,image/heif" multiple hidden>
     <div class="chips" id="chips"></div>
 
+    <div style="margin-top:14px;display:flex;gap:18px;flex-wrap:wrap">
+      <label style="font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px"><input type="radio" name="mode" value="simple" checked> Simple OCR — plain text</label>
+      <label style="font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px"><input type="radio" name="mode" value="formatted"> Formatted — keeps paragraphs &amp; layout</label>
+    </div>
+
     <button class="go" id="go" disabled>Extract Text</button>
     <div class="bar" id="bar"><i id="barFill"></i></div>
     <div id="status"></div>
@@ -183,6 +188,7 @@
     <details><summary>How can I extract text from an image for free?</summary><p>Upload or drag &amp; drop your image above, pick the text language, press "Extract Text", then copy the result or download it as a .txt file. No registration or payment needed.</p></details>
     <details><summary>How do I convert a JPG to text?</summary><p>Exactly the same way — drop the JPG into the tool and press Extract Text. The converter reads the characters and gives you plain, editable text.</p></details>
     <details><summary>Can it read handwriting?</summary><p>Yes, within reason. Neat, clearly-written handwriting converts well. Messy cursive may come out with errors — try good lighting and hold the camera straight.</p></details>
+    <details><summary>What's the difference between Simple and Formatted mode?</summary><p>Simple OCR gives plain text — best for copy-paste. Formatted mode reconstructs paragraphs and preserves the page's layout gaps, which suits pages with headings and sections. If formatted output looks wrong for a tricky layout, switch back to Simple.</p></details>
     <details><summary>Do my images get uploaded anywhere?</summary><p>No. The OCR engine runs inside your browser, so your images and results never leave your device. There's no server on the other end receiving them.</p></details>
     <details><summary>What about PDFs?</summary><p>For a whole PDF, use our <a href="converter.html">File Converter</a>'s PDF → Text mode. This page is optimised for single images and screenshots.</p></details>
   </section>
@@ -234,6 +240,7 @@
       else{setStatus('“'+f.name+'” isn’t an image. For PDFs use the File Converter’s PDF → Text mode.',true);}
     });
     render();
+    prewarm();
   }
   dz.addEventListener('click',function(){input.click();});
   input.addEventListener('change',function(){addFiles(input.files);input.value='';});
@@ -269,15 +276,75 @@
       worker=null;
       setStatus('Loading the '+LANGS[lang]+' OCR model…');
       return Tesseract.createWorker(lang,1,{logger:function(m){
-        if(m.status==='recognizing text'){
-          setStatus('Recognizing text… '+Math.round((m.progress||0)*100)+'%');
-          setProgress(m.progress||0);
-        }
+        var pct=Math.round((m.progress||0)*100);
+        setStatus(m.status==='recognizing text' ? 'Recognizing text… '+pct+'%' : (m.status||'working')+'… '+pct+'%');
+        setProgress(m.progress||0);
       }});
     }).then(function(w){
       worker=w;workerLang=lang;
       return w;
     });
+  }
+
+  function prewarm(){
+    if(!files.length)return;
+    ensureTesseract().then(function(){return getWorker(langEl.value);}).catch(function(){/* pre-warm is best effort */});
+  }
+  langEl.addEventListener('change',prewarm);
+
+  /* Downscale very large photos before OCR — much faster, same accuracy. */
+  function maybeScale(f){
+    return new Promise(function(res){
+      var url=URL.createObjectURL(f);
+      var img=new Image();
+      var fail=function(){URL.revokeObjectURL(url);res(f);};
+      var to=setTimeout(fail,4000);
+      img.onload=function(){
+        clearTimeout(to);
+        var max=2000, w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+        if(!w||!h||(w<=max&&h<=max)){URL.revokeObjectURL(url);return res(f);}
+        var k=max/Math.max(w,h);
+        var c=document.createElement('canvas');
+        c.width=Math.round(w*k);c.height=Math.round(h*k);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function(b){res(b||f);},'image/jpeg',0.92);
+      };
+      img.onerror=function(){clearTimeout(to);fail();};
+      img.src=url;
+    });
+  }
+
+  /* Rebuild paragraphs & layout gaps from OCR line geometry. */
+  function fmtText(d){
+    try{
+      var paras=[];
+      (d.blocks||[]).forEach(function(b){
+        (b.paragraphs||[]).forEach(function(p){paras.push(p);});
+      });
+      if(!paras.length)return null;
+      var out=[];
+      paras.forEach(function(p,idx){
+        var ls=(p.lines||[]).slice().sort(function(a,b){
+          return ((a.bbox&&a.bbox.y0)||0)-((b.bbox&&b.bbox.y0)||0);
+        });
+        var prev=null;
+        ls.forEach(function(l){
+          var t=(l.words&&l.words.length)?l.words.map(function(w){return w.text;}).join(' '):(l.text||'').trim();
+          if(!t)return;
+          if(prev&&prev.bbox&&l.bbox){
+            var gap=l.bbox.y0-prev.bbox.y1;
+            var lh=Math.max(prev.bbox.y1-prev.bbox.y0,l.bbox.y1-l.bbox.y0,10);
+            if(gap>lh*0.9)out.push('');
+          }
+          out.push(t);
+          prev=l;
+        });
+        if(idx<paras.length-1)out.push('');
+      });
+      var text=out.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+      return text||null;
+    }catch(e){return null;}
   }
 
   function addResult(name,text){
@@ -310,6 +377,7 @@
     resultsEl.innerHTML='';
     go.disabled=true;
     var lang=langEl.value;
+    var mode=document.querySelector('input[name=mode]:checked').value;
     var chain=Promise.resolve();
     files.forEach(function(f){
       chain=chain.then(function(){
@@ -317,11 +385,18 @@
         pend.className='result pending';
         pend.innerHTML='<h3>'+esc(f.name)+'</h3><textarea readonly>Working…</textarea>';
         resultsEl.appendChild(pend);
-        return getWorker(lang).then(function(w){
-          return w.recognize(f);
+        return maybeScale(f).then(function(img){
+          return getWorker(lang).then(function(w){
+            return mode==='formatted'
+              ? w.recognize(img,{},{text:true,blocks:true,hocr:false,tsv:false})
+              : w.recognize(img);
+          });
         }).then(function(res){
           pend.remove();
-          addResult(f.name,(res.data&&res.data.text?res.data.text:'').trim()||'(No text found in this image.)');
+          var d=res.data||{};
+          var text=(mode==='formatted'&&fmtText(d))||(d.text||'');
+          text=(text||'').trim();
+          addResult(f.name,text||'(No text found in this image.)');
           setProgress(null);
         }).catch(function(err){
           pend.remove();
