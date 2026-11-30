@@ -3,72 +3,343 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trio — Free Online Tools: File Converter, Invoices, Calculators</title>
-<meta name="description" content="Four free browser tools: convert files (images ⇄ PDF, PDF ⇄ text), generate invoices, browse AI tools for real estate agents, and calculate your freelance rate with a habit tracker. Nothing is ever uploaded.">
-<meta property="og:title" content="Trio — Free Online Tools">
-<meta property="og:description" content="File converter, invoice generator, AI-tool directory and freelance rate calculator. Free, private, runs entirely in your browser.">
+<title>Image to Text Converter — Extract Text From Images | Trio Tools</title>
+<meta name="description" content="Free online image to text converter. Extract text from images, photos, screenshots and scans with OCR — JPG, PNG, WebP, HEIC and more. No sign-up, files never leave your device.">
+<meta property="og:title" content="Image to Text Converter — Trio Tools">
+<meta property="og:description" content="Extract text from any image with free online OCR. Multiple languages, copy or download as TXT, 100% private.">
 <meta property="og:type" content="website">
 <style>
   :root{
-    --bg:#0d1117; --card:#161b22; --border:#2a313b; --text:#e6edf3;
-    --muted:#8b949e; --accent:#2f81f7; --accent2:#3fb950;
+    --bg:#f7f8fb; --card:#ffffff; --border:#e3e7ee; --text:#151b26;
+    --muted:#67707e; --accent:#2563eb; --accent-dark:#1d4ed8; --green:#16a34a;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
-  .wrap{max-width:960px;margin:0 auto;padding:48px 20px}
-  h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin-bottom:12px}
-  .sub{color:var(--muted);font-size:18px;margin-bottom:40px;max-width:640px}
-  .grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-  a.card{display:block;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;color:var(--text);text-decoration:none;transition:border-color .15s, transform .15s}
-  a.card:hover{border-color:var(--accent);transform:translateY(-3px)}
-  .card h2{font-size:20px;margin-bottom:8px}
-  .card p{color:var(--muted);font-size:15px;margin-bottom:14px}
-  .tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;margin-bottom:14px}
-  .t1{background:rgba(47,129,247,.15);color:var(--accent)}
-  .t2{background:rgba(63,185,80,.15);color:var(--accent2)}
-  .t3{background:rgba(188,140,255,.15);color:#bc8cff}
-  .cta{color:var(--accent);font-size:14px;font-weight:600}
-  footer{margin-top:48px;color:var(--muted);font-size:13px;text-align:center}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;padding:0 16px 56px}
+  .nav{max-width:960px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:16px 0;gap:12px;flex-wrap:wrap}
+  .logo{font-weight:800;font-size:19px;color:var(--text);text-decoration:none}
+  .logo span{color:var(--accent)}
+  .nav nav{display:flex;gap:16px;flex-wrap:wrap}
+  .nav nav a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600}
+  .nav nav a:hover{color:var(--accent)}
+  .wrap{max-width:960px;margin:0 auto}
+  h1{font-size:clamp(26px,5vw,38px);line-height:1.15;margin-bottom:8px}
+  .sub{color:var(--muted);font-size:17px;margin-bottom:24px;max-width:640px}
+  .tool{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;box-shadow:0 1px 3px rgba(20,30,50,.05)}
+  .tooltop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .tooltop .fmt{font-size:12.5px;color:var(--muted)}
+  select{padding:9px 10px;border:1px solid var(--border);border-radius:9px;font-size:14px;font-family:inherit;background:#fff;color:var(--text)}
+  .dz{border:2px dashed #c6cdda;border-radius:12px;padding:38px 16px;text-align:center;color:var(--muted);cursor:pointer;transition:border-color .15s,background .15s}
+  .dz:hover,.dz.drag{border-color:var(--accent);background:#f2f6ff}
+  .dz b{display:block;font-size:17px;color:var(--text);margin-bottom:4px}
+  .dz .small{font-size:13px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .chip{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:13px}
+  .chip .x{cursor:pointer;color:var(--muted);background:none;border:none;font-size:14px;padding:0}
+  .chip .x:hover{color:#dc2626}
+  .go{margin-top:16px;width:100%;background:var(--accent);color:#fff;border:none;border-radius:10px;padding:13px 0;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+  .go:hover{background:var(--accent-dark)}
+  .go:disabled{opacity:.45;cursor:default}
+  .bar{margin-top:14px;height:8px;border-radius:99px;background:#edf0f5;overflow:hidden;display:none}
+  .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .25s}
+  #status{margin-top:10px;font-size:14px;color:var(--muted)}
+  #status.err{color:#dc2626}
+  .result{margin-top:16px;border:1px solid var(--border);border-radius:12px;padding:14px}
+  .result h3{font-size:14px;margin-bottom:8px;color:var(--text);word-break:break-all}
+  .result textarea{width:100%;min-height:130px;border:1px solid var(--border);border-radius:9px;padding:10px;font-size:14px;font-family:inherit;color:var(--text);background:var(--bg);resize:vertical}
+  .result .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .result button{background:#fff;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit}
+  .result button:hover{border-color:var(--accent);color:var(--accent)}
+  .privnote{margin-top:14px;font-size:13px;color:var(--green);text-align:center}
+  section.seo{margin-top:44px}
+  section.seo h2{font-size:22px;margin-bottom:6px}
+  section.seo p.lead{color:var(--muted);font-size:15px;margin-bottom:18px}
+  .steps{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+  .step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
+  .step .n{display:inline-block;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:700;text-align:center;line-height:26px;margin-bottom:8px}
+  .step h3{font-size:15px;margin-bottom:4px}
+  .step p{color:var(--muted);font-size:13.5px}
+  .feats{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .feat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
+  .feat h3{font-size:15px;margin-bottom:4px}
+  .feat p{color:var(--muted);font-size:13.5px}
+  .uses{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .use{border-left:3px solid var(--accent);background:var(--card);border-radius:0 10px 10px 0;padding:12px 14px}
+  .use h3{font-size:14.5px;margin-bottom:2px}
+  .use p{color:var(--muted);font-size:13.5px}
+  details{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+  details summary{font-weight:600;font-size:15px;cursor:pointer}
+  details p{color:var(--muted);font-size:14px;margin-top:8px}
+  details a{color:var(--accent)}
+  .tools{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .tools a{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;text-decoration:none;color:var(--text);display:block}
+  .tools a:hover{border-color:var(--accent)}
+  .tools h3{font-size:15px;margin-bottom:4px}
+  .tools p{color:var(--muted);font-size:13px}
+  .tools .open{color:var(--accent);font-size:13px;font-weight:600;display:inline-block;margin-top:8px}
+  footer{margin-top:44px;color:var(--muted);font-size:13px;text-align:center}
+  footer a{color:inherit}
+  .ad-slot{display:none;margin:26px 0;text-align:center}
 </style>
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
-<div class="wrap">
-  <h1>Free tools, built to earn.</h1>
-  <p class="sub">Four free browser tools: one pulls daily search traffic, one turns data into paid listings, one converts return visitors into subscribers — and one converts your files.</p>
+<header class="nav wrap">
+  <a class="logo" href="index.html">Trio<span>Tools</span></a>
+  <nav>
+    <a href="converter.html">Converter</a>
+    <a href="invoice.html">Invoice</a>
+    <a href="directory.html">Directory</a>
+    <a href="tracker.html">Tracker</a>
+  </nav>
+</header>
 
-  <div class="grid">
-    <a class="card" href="converter.html">
-      <span class="tag t1">Utility Tool</span>
-      <h2>File Converter</h2>
-      <p>Images ⇄ PDF, PDF ⇄ text, and PNG ⇄ JPG ⇄ WebP swaps — all converted on your device. Files are never uploaded.</p>
-      <span class="cta">Convert files →</span>
-    </a>
-    <a class="card" href="invoice.html">
-      <span class="tag t1">Utility Tool</span>
-      <h2>Invoice Generator</h2>
-      <p>Create a clean, professional invoice in under a minute. Add line items, tax and totals, then print or save as PDF. Everything stays in your browser.</p>
-      <span class="cta">Open the tool →</span>
-    </a>
-    <a class="card" href="directory.html">
-      <span class="tag t2">Directory</span>
-      <h2>AI Tools for Real Estate Agents</h2>
-      <p>A curated, searchable directory of AI tools for agents. Featured spots and listing tiers are the revenue engine.</p>
-      <span class="cta">Browse listings →</span>
-    </a>
-    <a class="card" href="tracker.html">
-      <span class="tag t3">Micro-SaaS</span>
-      <h2>Rate Calculator &amp; Habit Tracker</h2>
-      <p>Work out your true freelance hourly rate in seconds, then track daily habits with streaks to keep clients and goals on pace.</p>
-      <span class="cta">Start tracking →</span>
-    </a>
+<main class="wrap">
+  <h1>Image to Text Converter</h1>
+  <p class="sub">Free online OCR to extract text from images, photos, screenshots and scans — in seconds, in many languages. No sign-up, and your files never leave your device.</p>
+
+  <div class="tool">
+    <div class="tooltop">
+      <div>
+        <label for="lang" style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px">TEXT LANGUAGE</label>
+        <select id="lang">
+          <option value="eng" selected>English</option>
+          <option value="spa">Spanish</option>
+          <option value="fra">French</option>
+          <option value="deu">German</option>
+          <option value="por">Portuguese</option>
+          <option value="ita">Italian</option>
+          <option value="nld">Dutch</option>
+          <option value="rus">Russian</option>
+          <option value="pol">Polish</option>
+          <option value="tur">Turkish</option>
+          <option value="swe">Swedish</option>
+          <option value="ind">Indonesian</option>
+          <option value="vie">Vietnamese</option>
+          <option value="ara">Arabic</option>
+          <option value="hin">Hindi</option>
+          <option value="chi_sim">Chinese (Simplified)</option>
+          <option value="jpn">Japanese</option>
+          <option value="kor">Korean</option>
+        </select>
+      </div>
+      <div class="fmt">Supported: JPG · PNG · WebP · BMP · GIF · HEIC</div>
+    </div>
+
+    <div class="dz" id="dz">
+      <b>Drop, upload or paste images</b>
+      <span class="small">You can also paste a screenshot with Ctrl+V / Cmd+V</span>
+    </div>
+    <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif,image/heic,image/heif" multiple hidden>
+    <div class="chips" id="chips"></div>
+
+    <button class="go" id="go" disabled>Extract Text</button>
+    <div class="bar" id="bar"><i id="barFill"></i></div>
+    <div id="status"></div>
+    <div id="results"></div>
+
+    <div class="ad-slot"></div>
+    <div class="privnote">🔒 Your privacy is protected — images are converted on your device and are never transmitted or stored.</div>
   </div>
 
-  <div class="ad-slot" style="display:none;margin:32px 0;text-align:center"></div>
+  <section class="seo">
+    <h2>How does the image to text converter work?</h2>
+    <p class="lead">Extracting text from an image takes less than a minute. Just follow four steps.</p>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><h3>Upload your image</h3><p>Drag &amp; drop it, tap to browse, or paste a screenshot straight from your clipboard.</p></div>
+      <div class="step"><span class="n">2</span><h3>Pick the language</h3><p>Choose the language of the text in the image — English and 17 more are supported.</p></div>
+      <div class="step"><span class="n">3</span><h3>Hit Extract Text</h3><p>The OCR engine reads every character, from printed pages to neat handwriting.</p></div>
+      <div class="step"><span class="n">4</span><h3>Copy or download</h3><p>Copy the text to your clipboard or save it as a .txt file for editing.</p></div>
+    </div>
+  </section>
 
-  <footer>Trio — all tools run 100% in your browser. No accounts, no tracking.<br><a style="color:inherit" href="privacy.html">Privacy Policy</a> · <a style="color:inherit" href="terms.html">Terms</a></footer>
-</div>
+  <section class="seo">
+    <h2>Features of this image to text converter</h2>
+    <div class="feats">
+      <div class="feat"><h3>Free to use</h3><p>Capturing text from images is completely free, with no account or sign-up. Grab the text and go.</p></div>
+      <div class="feat"><h3>AI-based extraction</h3><p>The tool is powered by Tesseract, the open-source OCR engine maintained by Google, for accurate extraction of printed and handwritten text.</p></div>
+      <div class="feat"><h3>Multiple languages</h3><p>Extract text in 18 languages — English, Spanish, French, German, Arabic, Hindi, Chinese, Japanese and more.</p></div>
+      <div class="feat"><h3>Download as a text file</h3><p>Save the extracted text as a .txt document to edit it however you need, or copy it straight to your clipboard.</p></div>
+      <div class="feat"><h3>Many image formats</h3><p>JPG, JPEG, PNG, WebP, BMP, GIF and even iPhone HEIC photos — don't worry about the extension.</p></div>
+      <div class="feat"><h3>100% private</h3><p>The OCR runs inside your browser. Your images and the extracted text are never uploaded to any server.</p></div>
+    </div>
+  </section>
+
+  <section class="seo">
+    <h2>Where can you use a photo to text converter?</h2>
+    <div class="uses">
+      <div class="use"><h3>Class notes</h3><p>Turn photos of handwritten notes and whiteboards into text you can store and search.</p></div>
+      <div class="use"><h3>Printed documents</h3><p>Digitalize old printed papers and book pages so you can edit them again.</p></div>
+      <div class="use"><h3>Newspapers &amp; books</h3><p>Share a news snippet as text instead of a photo — extract it with one click.</p></div>
+      <div class="use"><h3>Contact details</h3><p>Grab phone numbers, emails and addresses from banners, flyers and business cards.</p></div>
+      <div class="use"><h3>Data entry</h3><p>Capture manually written data and convert it to digital text instead of retyping it.</p></div>
+      <div class="use"><h3>Social media</h3><p>Copy text from WhatsApp statuses, Instagram stories, X posts and Pinterest pins.</p></div>
+    </div>
+  </section>
+
+  <section class="seo">
+    <h2>Frequently asked questions</h2>
+    <details open><summary>What is this image to text tool?</summary><p>It's a free online OCR (Optical Character Recognition) tool that converts text inside images into editable text. It reads all common image formats, including JPG, PNG, WebP and HEIC.</p></details>
+    <details><summary>How can I extract text from an image for free?</summary><p>Upload or drag &amp; drop your image above, pick the text language, press "Extract Text", then copy the result or download it as a .txt file. No registration or payment needed.</p></details>
+    <details><summary>How do I convert a JPG to text?</summary><p>Exactly the same way — drop the JPG into the tool and press Extract Text. The converter reads the characters and gives you plain, editable text.</p></details>
+    <details><summary>Can it read handwriting?</summary><p>Yes, within reason. Neat, clearly-written handwriting converts well. Messy cursive may come out with errors — try good lighting and hold the camera straight.</p></details>
+    <details><summary>Do my images get uploaded anywhere?</summary><p>No. The OCR engine runs inside your browser, so your images and results never leave your device. There's no server on the other end receiving them.</p></details>
+    <details><summary>What about PDFs?</summary><p>For a whole PDF, use our <a href="converter.html">File Converter</a>'s PDF → Text mode. This page is optimised for single images and screenshots.</p></details>
+  </section>
+
+  <section class="seo">
+    <h2>More free tools</h2>
+    <div class="tools">
+      <a href="converter.html"><h3>File Converter</h3><p>Images ⇄ PDF, PDF ⇄ text, PNG ⇄ JPG ⇄ WebP — all on your device.</p><span class="open">Open →</span></a>
+      <a href="invoice.html"><h3>Invoice Generator</h3><p>Professional invoices with print / save-as-PDF, autosaved in your browser.</p><span class="open">Open →</span></a>
+      <a href="directory.html"><h3>AI Tools for Real Estate Agents</h3><p>A searchable directory of AI tools for agents, with featured listings.</p><span class="open">Open →</span></a>
+      <a href="tracker.html"><h3>Rate Calculator &amp; Habit Tracker</h3><p>Find your true freelance hourly rate and track daily habits with streaks.</p><span class="open">Open →</span></a>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">Trio Tools — everything runs 100% in your browser. No accounts, no tracking.<br><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms</a></footer>
+
+<script>
+(function(){
+  var LANGS={eng:'English',spa:'Spanish',fra:'French',deu:'German',por:'Portuguese',ita:'Italian',nld:'Dutch',rus:'Russian',pol:'Polish',tur:'Turkish',swe:'Swedish',ind:'Indonesian',vie:'Vietnamese',ara:'Arabic',hin:'Hindi',chi_sim:'Chinese (Simplified)',jpn:'Japanese',kor:'Korean'};
+  var files=[];
+  var dz=document.getElementById('dz'), input=document.getElementById('fileInput'),
+      chipsEl=document.getElementById('chips'), go=document.getElementById('go'),
+      statusEl=document.getElementById('status'), resultsEl=document.getElementById('results'),
+      bar=document.getElementById('bar'), barFill=document.getElementById('barFill'),
+      langEl=document.getElementById('lang');
+  var tesseractReady=null, worker=null, workerLang=null;
+
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function setStatus(t,isErr){statusEl.className=isErr?'err':'';statusEl.textContent=t;}
+  function setProgress(p){bar.style.display=p==null?'none':'block';barFill.style.width=p==null?0:Math.round(p*100)+'%';}
+
+  function render(){
+    chipsEl.innerHTML=files.map(function(f,i){
+      return '<span class="chip">'+esc(f.name)+' ('+Math.round(f.size/1024)+' KB)'+
+        '<button class="x" data-i="'+i+'" title="Remove">×</button></span>';
+    }).join('');
+    chipsEl.querySelectorAll('.x').forEach(function(x){
+      x.addEventListener('click',function(){files.splice(parseInt(x.dataset.i,10),1);render();});
+    });
+    go.disabled=!files.length;
+  }
+
+  function addFiles(list){
+    var ok=['png','jpg','jpeg','webp','bmp','gif','heic','heif'];
+    Array.prototype.slice.call(list).forEach(function(f){
+      var ext=(f.name.split('.').pop()||'').toLowerCase();
+      if(f.type.indexOf('image/')===0||ok.indexOf(ext)>-1){files.push(f);}
+      else{setStatus('“'+f.name+'” isn’t an image. For PDFs use the File Converter’s PDF → Text mode.',true);}
+    });
+    render();
+  }
+  dz.addEventListener('click',function(){input.click();});
+  input.addEventListener('change',function(){addFiles(input.files);input.value='';});
+  dz.addEventListener('dragover',function(e){e.preventDefault();dz.classList.add('drag');});
+  dz.addEventListener('dragleave',function(){dz.classList.remove('drag');});
+  dz.addEventListener('drop',function(e){e.preventDefault();dz.classList.remove('drag');addFiles(e.dataTransfer.files);});
+  document.addEventListener('paste',function(e){
+    var fs=Array.prototype.slice.call((e.clipboardData||{}).files||[]).filter(function(f){return f.type.indexOf('image/')===0;});
+    if(fs.length){addFiles(fs);setStatus(fs.length+' pasted image'+(fs.length>1?'s':'')+' added.');}
+  });
+
+  /* ---------- Tesseract (lazy-loaded, on first extract) ---------- */
+  function ensureTesseract(){
+    if(window.Tesseract)return Promise.resolve();
+    if(!tesseractReady){
+      tesseractReady=new Promise(function(res,rej){
+        var s=document.createElement('script');
+        s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+        s.onload=function(){res();};
+        s.onerror=function(){rej(new Error('Could not load the OCR engine — check your connection and try again.'));};
+        document.head.appendChild(s);
+      });
+    }
+    return tesseractReady;
+  }
+
+  function getWorker(lang){
+    if(worker&&workerLang===lang)return Promise.resolve(worker);
+    var before=worker;
+    return ensureTesseract().then(function(){
+      return (before?before.terminate():Promise.resolve());
+    }).then(function(){
+      worker=null;
+      setStatus('Loading the '+LANGS[lang]+' OCR model…');
+      return Tesseract.createWorker(lang,1,{logger:function(m){
+        if(m.status==='recognizing text'){
+          setStatus('Recognizing text… '+Math.round((m.progress||0)*100)+'%');
+          setProgress(m.progress||0);
+        }
+      }});
+    }).then(function(w){
+      worker=w;workerLang=lang;
+      return w;
+    });
+  }
+
+  function addResult(name,text){
+    var card=document.createElement('div');
+    card.className='result';
+    card.innerHTML='<h3>'+esc(name)+'</h3><textarea></textarea>'+
+      '<div class="row"><button data-a="copy">Copy text</button>'+
+      '<button data-a="dl">Download .txt</button></div>';
+    var ta=card.querySelector('textarea');
+    ta.value=text;
+    card.querySelector('[data-a=copy]').addEventListener('click',function(){
+      var btn=this;
+      function done(){btn.textContent='Copied ✓';setTimeout(function(){btn.textContent='Copy text';},1500);}
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(ta.value).then(done,function(){ta.select();document.execCommand('copy');done();});
+      }else{ta.select();document.execCommand('copy');done();}
+    });
+    card.querySelector('[data-a=dl]').addEventListener('click',function(){
+      var blob=new Blob([ta.value],{type:'text/plain'});
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement('a');a.href=url;a.download=name.replace(/\.[^.]+$/,'')+'.txt';
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(function(){URL.revokeObjectURL(url);},5000);
+    });
+    resultsEl.appendChild(card);
+  }
+
+  go.addEventListener('click',function(){
+    if(!files.length)return;
+    resultsEl.innerHTML='';
+    go.disabled=true;
+    var lang=langEl.value;
+    var chain=Promise.resolve();
+    files.forEach(function(f){
+      chain=chain.then(function(){
+        var pend=document.createElement('div');
+        pend.className='result pending';
+        pend.innerHTML='<h3>'+esc(f.name)+'</h3><textarea readonly>Working…</textarea>';
+        resultsEl.appendChild(pend);
+        return getWorker(lang).then(function(w){
+          return w.recognize(f);
+        }).then(function(res){
+          pend.remove();
+          addResult(f.name,(res.data&&res.data.text?res.data.text:'').trim()||'(No text found in this image.)');
+          setProgress(null);
+        }).catch(function(err){
+          pend.remove();
+          setStatus('Failed on '+f.name+': '+(err&&err.message?err.message:'unknown error')+'. Try a clearer image or another format.',true);
+          setProgress(null);
+        });
+      });
+    });
+    chain.then(function(){
+      var n=resultsEl.querySelectorAll('.result').length;
+      setStatus(n?('Done — '+n+' result'+(n>1?'s':'')+' below. Copy or download each one.'):'Done.');
+      go.disabled=false;
+    });
+  });
+
+  render();
+})();
+</script>
 <script src="ads.js"></script>
 </body>
 </html>
